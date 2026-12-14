@@ -18,8 +18,16 @@ RUN dnf -y install \
         ninja-build patchelf file zstd unzip which \
         mesa-libGL-devel mesa-libEGL-devel libglvnd-devel \
         fontconfig-devel freetype-devel wayland-devel dbus-devel glib2-devel libsecret-devel \
+        libusb1-devel libtool-ltdl-devel \
         libxkbcommon-x11 xcb-util-cursor xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm \
     && dnf clean all
+
+RUN curl -fsSL -o /tmp/libgphoto2.tar.xz \
+        https://github.com/gphoto/libgphoto2/releases/download/v2.5.31/libgphoto2-2.5.31.tar.xz \
+    && mkdir /tmp/libgphoto2 && tar -xf /tmp/libgphoto2.tar.xz -C /tmp/libgphoto2 --strip-components=1 \
+    && cd /tmp/libgphoto2 && ./configure --prefix=/usr --libdir=/usr/lib64 --disable-static \
+    && make -j"$(nproc)" && make install \
+    && rm -rf /tmp/libgphoto2 /tmp/libgphoto2.tar.xz
 
 RUN /opt/python/cp312-cp312/bin/pip install --root-user-action=ignore -q aqtinstall \
     && /opt/python/cp312-cp312/bin/aqt install-qt linux desktop ${QT_VERSION} linux_gcc_64 -O /opt/qt \

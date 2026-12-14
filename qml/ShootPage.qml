@@ -328,7 +328,6 @@ Item {
                                           .arg(Camera.frameSize.height).arg(Camera.liveViewFps)
                                     color: Theme.textDim
                                     font.pixelSize: 11
-                                    font.features: { "tnum": 1 }
                                 }
                             }
                             Item { Layout.fillWidth: true }

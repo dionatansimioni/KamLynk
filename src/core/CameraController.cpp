@@ -289,7 +289,7 @@ QStringList CameraController::supportedModels()
             QStringLiteral("HXR-NX800"), QStringLiteral("ILCE-1M2"),  QStringLiteral("ILME-FX3A"),
             QStringLiteral("BRC-AM7"),   QStringLiteral("ILME-FR7"),  QStringLiteral("ILME-FX2"),
             QStringLiteral("DSC-RX1RM3"), QStringLiteral("ILCE-7M5"), QStringLiteral("PXW-Z300"),
-            QStringLiteral("PXW-Z380"),  QStringLiteral("ILCE-7RM6")};
+            QStringLiteral("PXW-Z380"),  QStringLiteral("ILCE-7RM6"), QStringLiteral("ZV-E10")};
 }
 
 QString CameraController::lastCamera() const

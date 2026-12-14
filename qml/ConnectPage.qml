@@ -263,8 +263,13 @@ Item {
                     wrapMode: Text.Wrap
                     textFormat: Text.MarkdownText
                     color: Theme.text
-                    text: qsTr("### Preparando a ZV-E10 II\n\n" +
-                               "#### Wi-Fi pelo roteador (recomendado)\n\n" +
+                    text: qsTr("### Preparando a câmera (ZV-E10 II / ZV-E10)\n\n" +
+                               "#### ZV-E10 (Mark I) — USB ou Wi-Fi\n\n" +
+                               "1. MENU › Rede › *Env. p/ Smartphone* › **Func. env. p/ smartph.: Desligado**.\n" +
+                               "2. MENU › Rede › *Função de controle remoto PC* › **Contr. remoto PC: Ligado**.\n" +
+                               "3. Em *Método conex. PC rem.*: escolha **USB** (cabo) ou **Ponto de acesso Wi-Fi** / **Wi-Fi Direct**.\n" +
+                               "4. Clique em *Procurar câmeras* (ou digite o IP mostrado na câmera).\n\n" +
+                               "#### ZV-E10 II — Wi-Fi pelo roteador (recomendado)\n\n" +
                                "1. MENU › Rede › Wi-Fi › *Conexão do ponto de acesso*: conecte a câmera à mesma rede deste PC.\n" +
                                "2. MENU › Rede › Conex./Disp. remoto › *Função de disparo remoto* › **Disparo remoto: Ligado**.\n" +
                                "3. Clique em *Procurar câmeras* e depois na câmera encontrada.\n" +

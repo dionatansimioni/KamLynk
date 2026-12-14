@@ -18,7 +18,10 @@ QString shellQuote(const QString &s)
 
 UsbSetup::UsbSetup(QObject *parent)
     : UsbSetup(QStringLiteral("/etc/udev/rules.d"),
-               locateRule(QCoreApplication::applicationDirPath(), QStringLiteral(KAMLYNK_SOURCE_DIR)), parent)
+               QFileInfo::exists(QStringLiteral("/.flatpak-info"))
+                   ? QString()
+                   : locateRule(QCoreApplication::applicationDirPath(), QStringLiteral(KAMLYNK_SOURCE_DIR)),
+               parent)
 {
 }
 

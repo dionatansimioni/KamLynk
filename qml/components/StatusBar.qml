@@ -39,7 +39,6 @@ Rectangle {
                 objectName: "batteryLabel"
                 text: Camera.batteryPercent >= 0 ? Camera.batteryPercent + "%" : "--"
                 color: Camera.batteryPercent >= 0 && Camera.batteryPercent <= 15 ? Theme.record : Theme.text
-                font.features: { "tnum": 1 }
             }
         }
 
@@ -65,7 +64,6 @@ Rectangle {
                 text: "● REC " + Camera.recordingTime
                 color: "white"
                 font.weight: Font.Bold
-                font.features: { "tnum": 1 }
             }
         }
         Label {

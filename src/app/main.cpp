@@ -5,6 +5,7 @@
 #include "core/DesktopIntegration.h"
 #include "core/FakeBackend.h"
 #include "core/Language.h"
+#include "sdk/CompositeBackend.h"
 #include "sdk/SonyBackend.h"
 
 #include <QCommandLineParser>
@@ -111,7 +112,7 @@ int main(int argc, char *argv[])
         fake->setAnimated(true);
         backend = fake;
     } else {
-        backend = new kl::SonyBackend;
+        backend = new kl::CompositeBackend;
     }
     // Demo mode keeps its preferences apart from the real camera's.
     auto *settings = parser.isSet(demo)
@@ -132,7 +133,12 @@ int main(int argc, char *argv[])
     kl::retranslateOnLanguageChange(&language, &engine, &controller);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     engine.loadFromModule("KamLynk", "Main");
+#else
+    engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/KamLynk/qml/Main.qml")));
+#endif
 
     if (parser.isSet(screenshot)) {
         controller.discover();

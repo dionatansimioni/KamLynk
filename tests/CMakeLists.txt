@@ -8,6 +8,7 @@ function(kamlynk_add_test name)
 endfunction()
 
 kamlynk_add_test(tst_propertycodec kamlynk_core)
+kamlynk_add_test(tst_gphotopropertymap kamlynk_sdk)
 kamlynk_add_test(tst_cameraproperty kamlynk_core)
 kamlynk_add_test(tst_cameracontroller kamlynk_core)
 kamlynk_add_test(tst_geometry kamlynk_core)

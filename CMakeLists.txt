@@ -8,10 +8,12 @@ set(CMAKE_AUTOMOC ON)
 
 option(KAMLYNK_BUILD_TESTS "Build the unit and QML tests" ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Quick Qml QuickControls2 LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Quick Qml QuickControls2 LinguistTools)
 # Saved camera logins in the desktop keychain (apt: qtkeychain-qt6-dev).
 find_package(Qt6Keychain REQUIRED)
-qt_standard_project_setup(REQUIRES 6.5)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GPHOTO2 REQUIRED IMPORTED_TARGET libgphoto2)
+qt_standard_project_setup(REQUIRES 6.4)
 
 set(CRSDK_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/crsdk)
 set(CRSDK_INCLUDE_DIR ${CRSDK_DIR}/include)
@@ -81,11 +83,14 @@ target_include_directories(kamlynk_core SYSTEM PUBLIC ${CRSDK_INCLUDE_DIR})
 target_link_libraries(kamlynk_core PUBLIC Qt6::Core Qt6::Gui)
 target_compile_options(kamlynk_core PRIVATE -Wall -Wextra -fsigned-char)
 
-# Real camera backend on top of the Sony SDK.
+# Real camera backends: Sony SDK (CrSDK) + libgphoto2 (USB PTP & Wi-Fi PTP/IP).
 add_library(kamlynk_sdk STATIC
     src/sdk/SonyBackend.h src/sdk/SonyBackend.cpp
+    src/sdk/GPhotoPropertyMap.h src/sdk/GPhotoPropertyMap.cpp
+    src/sdk/GPhotoBackend.h src/sdk/GPhotoBackend.cpp
+    src/sdk/CompositeBackend.h src/sdk/CompositeBackend.cpp
 )
-target_link_libraries(kamlynk_sdk PUBLIC kamlynk_core crsdk)
+target_link_libraries(kamlynk_sdk PUBLIC kamlynk_core crsdk PkgConfig::GPHOTO2)
 target_compile_options(kamlynk_sdk PRIVATE -Wall -Wextra -fsigned-char)
 
 # QML UI + Qt Quick glue, shared by the app and the QML smoke test.
@@ -99,6 +104,7 @@ set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(kamlynk_ui
     URI KamLynk
     VERSION 1.0
+    RESOURCE_PREFIX /qt/qml
     QML_FILES
         qml/Main.qml
         qml/Theme.qml
@@ -160,11 +166,18 @@ install(DIRECTORY LICENSES/ DESTINATION share/doc/kamlynk/licenses)
 # UI translations. Source texts are pt-BR; the compiled .qm files are embedded at :/i18n
 # (in kamlynk_core, so the tests can load them too). After changing texts, run
 # `cmake --build build --target update_translations` and translate the new entries.
-qt_add_translations(TARGETS kamlynk_core
-    SOURCE_TARGETS kamlynk_core kamlynk_sdk kamlynk_ui kamlynk
-    TS_FILES i18n/kamlynk_en.ts
-    RESOURCE_PREFIX /i18n
-    LUPDATE_OPTIONS -no-obsolete -locations none -source-language pt_BR)
+if(Qt6_VERSION VERSION_GREATER_EQUAL "6.7")
+    qt_add_translations(TARGETS kamlynk_core
+        SOURCE_TARGETS kamlynk_core kamlynk_sdk kamlynk_ui kamlynk
+        TS_FILES i18n/kamlynk_en.ts
+        RESOURCE_PREFIX /i18n
+        LUPDATE_OPTIONS -no-obsolete -locations none -source-language pt_BR)
+else()
+    qt_add_translations(kamlynk_core
+        TS_FILES i18n/kamlynk_en.ts
+        RESOURCE_PREFIX /i18n
+        LUPDATE_OPTIONS -no-obsolete -locations none)
+endif()
 
 if(KAMLYNK_BUILD_TESTS)
     enable_testing()

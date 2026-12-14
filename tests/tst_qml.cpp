@@ -87,7 +87,12 @@ private slots:
         kl::registerQmlTypes(m_ctl, m_language, m_debugLog);
         m_engine = new QQmlApplicationEngine(this);
         kl::retranslateOnLanguageChange(m_language, m_engine, m_ctl);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
         m_engine->loadFromModule("KamLynk", "Main");
+#else
+        m_engine->addImportPath(QStringLiteral("qrc:/qt/qml"));
+        m_engine->load(QUrl(QStringLiteral("qrc:/qt/qml/KamLynk/qml/Main.qml")));
+#endif
         QCOMPARE(m_engine->rootObjects().size(), 1);
         m_window = qobject_cast<QQuickWindow *>(m_engine->rootObjects().first());
         QVERIFY(m_window);
