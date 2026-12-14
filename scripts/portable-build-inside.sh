@@ -61,6 +61,13 @@ for so in libsecret-1.so.0 libgcrypt.so.20 libgpg-error.so.0 \
 done
 cp "$ROOT/packaging/portable/apprun-hook.sh" "$APPDIR/apprun-hooks/kamlynk-runtime.sh"
 
+# Bundle libgphoto2 camlibs (ptp2) and iolibs (usb1, ptpip) for portable ZV-E10 Mark I support.
+CAMLIBS_SRC="$(pkg-config --variable=driverdir libgphoto2 2>/dev/null || find /usr/lib64/libgphoto2 -maxdepth 1 -mindepth 1 -type d | head -n1)"
+IOLIBS_SRC="$(pkg-config --variable=driverdir libgphoto2_port 2>/dev/null || find /usr/lib64/libgphoto2_port -maxdepth 1 -mindepth 1 -type d | head -n1)"
+mkdir -p "$APPDIR/usr/lib/libgphoto2/camlibs" "$APPDIR/usr/lib/libgphoto2_port/iolibs"
+cp -L "$CAMLIBS_SRC"/ptp2.so "$APPDIR/usr/lib/libgphoto2/camlibs/"
+cp -L "$IOLIBS_SRC"/usb1.so "$IOLIBS_SRC"/ptpip.so "$APPDIR/usr/lib/libgphoto2_port/iolibs/"
+
 QT_PLUGINS="$("$QT_DIR/bin/qmake" -query QT_INSTALL_PLUGINS)"
 # Qt Quick needs the Wayland EGL client integration, which the Qt plugin does not deploy.
 mkdir -p "$APPDIR/usr/plugins"

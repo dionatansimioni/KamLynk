@@ -57,7 +57,6 @@ Rectangle {
             color: Theme.text
             font.pixelSize: 21
             font.weight: Font.DemiBold
-            font.features: { "tnum": 1 }
             MouseArea {
                 anchors.fill: parent
                 enabled: tile.prop && tile.prop.writable && tile.prop.options.length > 0

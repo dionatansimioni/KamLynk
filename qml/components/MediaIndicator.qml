@@ -57,7 +57,6 @@ AbstractButton {
                  : Camera.mediaFreeGb >= 0 ? qsTr("≈%1 livres · %2").arg(control.gb(Camera.mediaFreeGb)).arg(Camera.mediaRemaining)
                  : Camera.mediaRemaining
             color: control.cardOk ? Theme.text : Theme.warn
-            font.features: { "tnum": 1 }
         }
     }
 

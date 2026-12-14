@@ -39,5 +39,11 @@ done
 if [ -n "$kamlynk_extra" ]; then
     export LD_LIBRARY_PATH="$kamlynk_extra${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
+if [ -d "$APPDIR/usr/lib/libgphoto2/camlibs" ]; then
+    export CAMLIBS="$APPDIR/usr/lib/libgphoto2/camlibs"
+fi
+if [ -d "$APPDIR/usr/lib/libgphoto2_port/iolibs" ]; then
+    export IOLIBS="$APPDIR/usr/lib/libgphoto2_port/iolibs"
+fi
 unset -f kamlynk_host_lib
 unset kamlynk_glibc kamlynk_msg kamlynk_libdirs kamlynk_extra kamlynk_dir kamlynk_so kamlynk_host

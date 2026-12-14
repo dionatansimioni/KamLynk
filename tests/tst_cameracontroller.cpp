@@ -952,7 +952,8 @@ private slots:
     void supportedModelsMatchSdkEnum()
     {
         const QStringList models = CameraController::supportedModels();
-        QCOMPARE(models.size(), int(SDK::CrCameraDeviceModel_ILCE_7RM6) + 1);
+        QCOMPARE(models.size(), int(SDK::CrCameraDeviceModel_ILCE_7RM6) + 2);
+        QCOMPARE(models.last(), QStringLiteral("ZV-E10"));
         QCOMPARE(models.at(SDK::CrCameraDeviceModel_ZV_E10M2), QStringLiteral("ZV-E10M2"));
         QCOMPARE(models.at(SDK::CrCameraDeviceModel_ILCE_6700), QStringLiteral("ILCE-6700"));
         QCOMPARE(models.at(CameraController::defaultModelIndex()), QStringLiteral("ZV-E10M2"));

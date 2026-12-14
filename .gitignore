@@ -9,3 +9,4 @@ CMakeLists.txt.user
 /build-deps/
 # Built by scripts/build-libxml2.sh
 /third_party/libxml2/
+/.flatpak-builder/
