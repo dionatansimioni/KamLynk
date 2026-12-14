@@ -203,15 +203,24 @@ void collectWidgets(CameraWidget *root,
     int ro = 0;
     gp_widget_get_readonly(root, &ro);
 
-    if (!names.contains(name))
-        names.append(name);
+    if (!names.contains(name)) {
+        // Prefer Sony's raw 0xd229 shutter widget over libgphoto2's "shutterspeed" wrapper,
+        // which sends SetControlDeviceA(0xd229) twice and causes random jumps/overshoots on ZV-E10.
+        if (name.compare(QLatin1String("d229"), Qt::CaseInsensitive) == 0)
+            names.prepend(name);
+        else
+            names.append(name);
+    }
     if (!choices.isEmpty())
         choicesMap.insert(name, choices);
 
     if (auto prop = gphoto::widgetToPropertyInfo(name, val, choices, ro != 0)) {
         if (prop->code == SDK::CrDeviceProperty_RecordingState)
             recordingOut = (prop->current == SDK::CrMovie_Recording_State_Recording);
-        if (!propsMap.contains(prop->code) || (!prop->values.isEmpty() && propsMap[prop->code].values.isEmpty()))
+        const bool preferOverwrite =
+            (name.compare(QLatin1String("d229"), Qt::CaseInsensitive) == 0 && !prop->values.isEmpty());
+        if (preferOverwrite || !propsMap.contains(prop->code) ||
+            (!prop->values.isEmpty() && propsMap[prop->code].values.isEmpty()))
             propsMap.insert(prop->code, *prop);
     }
 }
@@ -543,33 +552,61 @@ void GPhotoBackend::setProperty(quint32 code, qint64 value, quint32)
                 qInfo() << "gphoto set" << mapped->first << "=" << mapped->second << "ok=" << ok;
                 if (ok) {
                     const qint64 oldValue = m_cachedProps.contains(code) ? m_cachedProps[code].current : value;
+                    // For non-shutter properties, update UI immediately; for shutter, wait for camera confirmation.
+                    if (code != SDK::CrDeviceProperty_ShutterSpeed && m_cachedProps.contains(code)) {
+                        m_cachedProps[code].current = value;
+                        emit propertiesUpdated({m_cachedProps[code]});
+                    }
                     qint64 appliedValue = value;
-                    std::this_thread::sleep_for(std::chrono::milliseconds(150));
-                    for (int i = 0; i < 4; ++i) {
-                        CameraEventType evType = GP_EVENT_UNKNOWN;
-                        void *evData = nullptr;
-                        if (gp_camera_wait_for_event(m_camera, 15, &evType, &evData, m_context) != GP_OK)
-                            break;
-                        if (evData)
-                            std::free(evData);
-                        if (evType == GP_EVENT_TIMEOUT)
-                            break;
-                    }
-                    CameraWidget *single = nullptr;
-                    if (gp_camera_get_single_config(m_camera, mapped->first.toUtf8().constData(), &single,
-                                                    m_context) == GP_OK &&
-                        single) {
-                        const QString readStr = widgetValueString(single);
-                        if (auto readProp = gphoto::widgetToPropertyInfo(
-                                mapped->first, readStr, m_widgetChoices.value(mapped->first), false)) {
-                            if (readProp->current != oldValue &&
-                                !(code == SDK::CrDeviceProperty_FNumber &&
-                                  readProp->current == SDK::CrFnumber_Nothing)) {
-                                appliedValue = readProp->current;
-                            }
+                    auto drainEvents = [&]() {
+                        for (int i = 0; i < 10; ++i) {
+                            CameraEventType evType = GP_EVENT_UNKNOWN;
+                            void *evData = nullptr;
+                            if (gp_camera_wait_for_event(m_camera, 5, &evType, &evData, m_context) != GP_OK)
+                                break;
+                            if (evData)
+                                std::free(evData);
+                            if (evType == GP_EVENT_TIMEOUT)
+                                break;
                         }
-                        gp_widget_free(single);
+                    };
+                    auto readCurrent = [&]() -> qint64 {
+                        qint64 res = appliedValue;
+                        CameraWidget *single = nullptr;
+                        if (gp_camera_get_single_config(m_camera, mapped->first.toUtf8().constData(), &single,
+                                                        m_context) == GP_OK &&
+                            single) {
+                            const QString readStr = widgetValueString(single);
+                            if (auto readProp = gphoto::widgetToPropertyInfo(
+                                    mapped->first, readStr, m_widgetChoices.value(mapped->first), false)) {
+                                if (!(code == SDK::CrDeviceProperty_FNumber &&
+                                      readProp->current == SDK::CrFnumber_Nothing)) {
+                                    res = readProp->current;
+                                }
+                            }
+                            gp_widget_free(single);
+                        }
+                        return res;
+                    };
+
+                    qint64 readVal = oldValue;
+                    if (code == SDK::CrDeviceProperty_ShutterSpeed) {
+                        // Sony PTP takes ~330-750ms to confirm a shutter change via 0xd229.
+                        // Poll until the camera reports the requested value or timeout (~1.2s).
+                        for (int attempt = 0; attempt < 30; ++attempt) {
+                            std::this_thread::sleep_for(std::chrono::milliseconds(40));
+                            drainEvents();
+                            readVal = readCurrent();
+                            if (readVal == value)
+                                break;
+                        }
+                    } else {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(180));
+                        drainEvents();
+                        readVal = readCurrent();
                     }
+                    if (readVal != oldValue || code == SDK::CrDeviceProperty_ShutterSpeed)
+                        appliedValue = readVal;
                     if (m_cachedProps.contains(code)) {
                         m_cachedProps[code].current = appliedValue;
                         PropertyList changed{m_cachedProps[code]};
@@ -637,10 +674,16 @@ void GPhotoBackend::sendCommand(Command command, bool down)
             loadProperties();
         } else if (command == Command::MovieRecord) {
             const bool next = !m_recording;
-            if (setWidgetByName(m_camera, m_context, QStringLiteral("movie"),
-                                next ? QStringLiteral("1") : QStringLiteral("0"))) {
+            const bool ok = setWidgetByName(m_camera, m_context, QStringLiteral("movie"),
+                                            next ? QStringLiteral("1") : QStringLiteral("0"));
+            qInfo() << "gphoto movie rec=" << next << "ok=" << ok;
+            if (ok) {
                 m_recording = next;
-                loadProperties();
+                if (m_cachedProps.contains(SDK::CrDeviceProperty_RecordingState)) {
+                    m_cachedProps[SDK::CrDeviceProperty_RecordingState].current =
+                        next ? SDK::CrMovie_Recording_State_Recording : SDK::CrMovie_Recording_State_Not_Recording;
+                    emit propertiesUpdated({m_cachedProps[SDK::CrDeviceProperty_RecordingState]});
+                }
             } else {
                 emit warning(tr("A câmera não respondeu ao comando de gravação"));
             }

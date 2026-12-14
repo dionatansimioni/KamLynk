@@ -274,13 +274,32 @@ std::optional<PropertyInfo> widgetToPropertyInfo(const QString &widgetName,
         return buildEnumProp(SDK::CrDeviceProperty_FNumber, SDK::CrDataType_UInt16Array, currentValue, choices,
                              readOnly, &parseFNumber);
     }
+    if (w == QLatin1String("d229")) {
+        PropertyInfo info;
+        info.code = SDK::CrDeviceProperty_ShutterSpeed;
+        info.dataType = SDK::CrDataType_UInt32Array;
+        bool ok = false;
+        const quint32 cur = currentValue.trimmed().toUInt(&ok);
+        info.current = ok ? qint64(cur) : qint64(SDK::CrShutterSpeed_Nothing);
+        info.readable = true;
+        info.writable = !readOnly && !choices.isEmpty();
+        for (const QString &c : choices) {
+            bool cok = false;
+            const quint32 v = c.trimmed().toUInt(&cok);
+            if (cok && !info.values.contains(qint64(v)))
+                info.values.append(qint64(v));
+        }
+        if (!info.values.contains(info.current) && info.current != SDK::CrShutterSpeed_Nothing && !choices.isEmpty())
+            info.values.prepend(info.current);
+        return info;
+    }
     if (w == QLatin1String("shutterspeed")) {
         PropertyInfo info = buildEnumProp(SDK::CrDeviceProperty_ShutterSpeed, SDK::CrDataType_UInt32Array, currentValue,
                                           choices, readOnly, &parseShutterSpeed);
         if (info.values.size() <= 1) {
             info.values.clear();
-            for (int den : {4000, 3200, 2500, 2000, 1600, 1250, 1000, 800, 640, 500, 400, 320, 250, 200, 160, 125,
-                            100, 80, 60, 50, 40, 30, 25, 20, 15, 13, 10, 8, 6, 5, 4})
+            for (int den : {4, 5, 6, 8, 10, 13, 15, 20, 25, 30, 40, 50, 60, 80, 100, 125,
+                            160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000})
                 info.values.append(qint64((1u << 16) | static_cast<quint32>(den)));
             if (!info.values.contains(info.current) && info.current != SDK::CrShutterSpeed_Nothing)
                 info.values.prepend(info.current);
@@ -412,10 +431,13 @@ std::optional<PropertyInfo> widgetToPropertyInfo(const QString &widgetName,
         return info;
     }
     if (w == QLatin1String("d249")) {
+        const qint64 val = qRound64(currentValue.toDouble());
+        if (val <= 0)
+            return std::nullopt;
         PropertyInfo info;
         info.code = SDK::CrDeviceProperty_MediaSLOT1_RemainingNumber;
         info.dataType = SDK::CrDataType_UInt32Range;
-        info.current = qRound64(currentValue.toDouble());
+        info.current = val;
         info.isRange = true;
         info.rangeMin = 0;
         info.rangeMax = 0x7FFFFFFF;
@@ -425,10 +447,13 @@ std::optional<PropertyInfo> widgetToPropertyInfo(const QString &widgetName,
         return info;
     }
     if (w == QLatin1String("d24a")) {
+        const qint64 val = qRound64(currentValue.toDouble());
+        if (val <= 0)
+            return std::nullopt;
         PropertyInfo info;
         info.code = SDK::CrDeviceProperty_MediaSLOT1_RemainingTime;
         info.dataType = SDK::CrDataType_UInt32Range;
-        info.current = qRound64(currentValue.toDouble());
+        info.current = val;
         info.isRange = true;
         info.rangeMin = 0;
         info.rangeMax = 0x7FFFFFFF;
@@ -488,9 +513,11 @@ std::optional<QPair<QString, QString>> propertyToWidgetValue(quint32 code,
         return qMakePair(w, QString::number(value / 100.0, 'g'));
     }
     case SDK::CrDeviceProperty_ShutterSpeed: {
-        const QString w = findWidget({"shutterspeed"});
+        const QString w = findWidget({"d229", "shutterspeed"});
         if (w.isEmpty())
             return std::nullopt;
+        if (w.compare(QLatin1String("d229"), Qt::CaseInsensitive) == 0)
+            return qMakePair(w, QString::number(static_cast<quint32>(value)));
         if (auto c = matchChoice(&parseShutterSpeed))
             return qMakePair(w, *c);
         return qMakePair(w, codec::formatShutterSpeed(value));

@@ -61,6 +61,33 @@ private slots:
         QVERIFY(ppRev.has_value());
         QCOMPARE(ppRev->first, QStringLiteral("d23f"));
         QCOMPARE(ppRev->second, QStringLiteral("8"));
+
+        // Sony ZV-E10 raw 0xd229 shutter speed widget
+        const QStringList d229Choices{QStringLiteral("65586"), QStringLiteral("65596"), QStringLiteral("65616")};
+        auto d229Info = widgetToPropertyInfo(QStringLiteral("d229"), QStringLiteral("65596"), d229Choices, false);
+        QVERIFY(d229Info.has_value());
+        QCOMPARE(d229Info->code, quint32(SDK::CrDeviceProperty_ShutterSpeed));
+        QCOMPARE(d229Info->current, qint64((1u << 16) | 60u));
+        QVERIFY(d229Info->writable);
+        QCOMPARE(d229Info->values.size(), 3);
+        QCOMPARE(d229Info->values[0], qint64((1u << 16) | 50u));
+        QCOMPARE(d229Info->values[1], qint64((1u << 16) | 60u));
+        QCOMPARE(d229Info->values[2], qint64((1u << 16) | 80u));
+
+        // Prefer d229 over shutterspeed when both are available
+        auto d229Rev = propertyToWidgetValue(SDK::CrDeviceProperty_ShutterSpeed, qint64((1u << 16) | 60u),
+                                             {QStringLiteral("shutterspeed"), QStringLiteral("d229")}, {});
+        QVERIFY(d229Rev.has_value());
+        QCOMPARE(d229Rev->first, QStringLiteral("d229"));
+        QCOMPARE(d229Rev->second, QStringLiteral("65596"));
+
+        // Fall back to shutterspeed when d229 is not available
+        auto ssRev = propertyToWidgetValue(SDK::CrDeviceProperty_ShutterSpeed, qint64((1u << 16) | 60u),
+                                           {QStringLiteral("shutterspeed")},
+                                           {QStringLiteral("1/50"), QStringLiteral("1/60"), QStringLiteral("1/80")});
+        QVERIFY(ssRev.has_value());
+        QCOMPARE(ssRev->first, QStringLiteral("shutterspeed"));
+        QCOMPARE(ssRev->second, QStringLiteral("1/60"));
     }
 };
 
