@@ -5,10 +5,11 @@ import KamLynk
 // Themed modal sheet with frosted glass or classic flat surface, dark scrim, and smooth transition.
 Dialog {
     id: root
+    property bool showCloseButton: false
     modal: true
     anchors.centerIn: parent
     padding: 24
-    topPadding: header ? 18 : 24
+    topPadding: root.title.length > 0 ? 18 : 24
 
     Overlay.modal: Rectangle {
         color: "#9E000000"
@@ -36,22 +37,67 @@ Dialog {
     }
 
     header: Item {
-        visible: root.title.length > 0
-        implicitHeight: visible ? titleLabel.implicitHeight + 28 : 0
+        visible: root.title.length > 0 || root.showCloseButton
+        implicitHeight: root.title.length > 0 ? titleLabel.implicitHeight + 28 : 0
+        z: 10
+
         Label {
             id: titleLabel
+            visible: root.title.length > 0
             anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.right: closeBtn.visible ? closeBtn.left : parent.right
             anchors.top: parent.top
             anchors.leftMargin: 24
-            anchors.rightMargin: 24
+            anchors.rightMargin: closeBtn.visible ? 12 : 24
             anchors.topMargin: 20
             text: root.title
             font.pixelSize: 18
             font.weight: Font.Bold
             color: Theme.text
+            elide: Text.ElideRight
         }
+
+        AbstractButton {
+            id: closeBtn
+            objectName: "dialogCloseButton"
+            visible: root.showCloseButton
+            width: 30
+            height: 30
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            y: root.title.length > 0 ? titleLabel.y + (titleLabel.height - height) / 2 : 14
+            hoverEnabled: true
+            focusPolicy: Qt.NoFocus
+            onClicked: root.reject()
+
+            scale: down ? 0.92 : 1.0
+            Behavior on scale { NumberAnimation { duration: Theme.motionQuick; easing.type: Easing.OutCubic } }
+
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Fechar")
+            ToolTip.delay: 500
+
+            background: Rectangle {
+                radius: width / 2
+                color: closeBtn.down ? Theme.borderStrong
+                     : closeBtn.hovered ? Theme.panelRaised : (Theme.isGlass ? "#26FFFFFF" : Theme.panelRaised)
+                border.color: closeBtn.hovered ? Theme.borderStrong : Theme.border
+                border.width: 1
+                Behavior on color { ColorAnimation { duration: Theme.motionQuick } }
+            }
+
+            contentItem: Label {
+                text: "✕"
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                color: closeBtn.hovered ? Theme.text : Theme.textDim
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+
         Rectangle {
+            visible: root.title.length > 0
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom

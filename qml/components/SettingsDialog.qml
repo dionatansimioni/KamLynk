@@ -9,14 +9,8 @@ ThemedDialog {
     id: dialog
     objectName: "settingsDialog"
     title: qsTr("Configurações")
+    showCloseButton: true
     width: Math.min(440, parent ? parent.width - 48 : 440)
-    footer: DialogButtonBox {
-        background: Item {}
-        ThemedButton {
-            text: qsTr("Fechar")
-            DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-        }
-    }
 
     ColumnLayout {
         anchors.fill: parent

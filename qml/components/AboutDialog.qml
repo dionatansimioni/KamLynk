@@ -6,15 +6,9 @@ import KamLynk
 ThemedDialog {
     id: dialog
     objectName: "aboutDialog"
+    showCloseButton: true
     width: Math.min(460, parent ? parent.width - 48 : 460)
     padding: 28
-    footer: DialogButtonBox {
-        background: Item {}
-        ThemedButton {
-            text: qsTr("Fechar")
-            DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-        }
-    }
 
     ColumnLayout {
         anchors.fill: parent
