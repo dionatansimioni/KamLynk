@@ -3,17 +3,15 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import KamLynk
 
-Dialog {
+ThemedDialog {
     id: dialog
     objectName: "aboutDialog"
-    modal: true
-    anchors.centerIn: parent
     width: Math.min(460, parent ? parent.width - 48 : 460)
     padding: 28
     footer: DialogButtonBox {
-        Button {
+        background: Item {}
+        ThemedButton {
             text: qsTr("Fechar")
-            flat: true
             DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
         }
     }

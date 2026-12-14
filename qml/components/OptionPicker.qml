@@ -4,8 +4,7 @@ import QtQuick.Layouts
 import KamLynk.Backend
 import KamLynk
 
-// Caption above a full-width drop-down (inspector style), for enumerated settings
-// (WB, focus mode, Creative Look...). Stacking avoids truncated labels at any panel width.
+// Inspector-style stacked picker with themed surface & hairline rim.
 ColumnLayout {
     id: picker
     required property CameraProperty prop
@@ -13,13 +12,15 @@ ColumnLayout {
 
     visible: prop && prop.available
     Layout.fillWidth: true
-    spacing: 4
+    spacing: 5
 
     Label {
         Layout.fillWidth: true
         text: picker.label
         color: Theme.textDim
-        font.pixelSize: 12
+        font.pixelSize: 11
+        font.weight: Font.Medium
+        font.letterSpacing: 0.3
         elide: Text.ElideRight
     }
     HoverHandler { id: hover }
@@ -27,11 +28,9 @@ ColumnLayout {
     ToolTip.text: picker.prop ? picker.prop.description : ""
     ToolTip.delay: 700
 
-    ComboBox {
+    ThemedComboBox {
+        id: combo
         Layout.fillWidth: true
-        implicitHeight: 40
-        topInset: 0
-        bottomInset: 0
         enabled: picker.prop && picker.prop.writable
         model: picker.prop ? picker.prop.options : []
         currentIndex: picker.prop ? picker.prop.index : -1

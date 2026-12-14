@@ -67,10 +67,11 @@ AbstractButton {
         y: control.height + 6
         width: 300
         padding: 16
-        background: Rectangle {
-            radius: Theme.radius
-            color: Theme.panelRaised
-            border.color: Theme.borderStrong
+        background: GlassSurface {
+            radius: Theme.radiusContainer
+            blurRadius: 16.0
+            refraction: 11.0
+            tintColor: "#DC14161C"
         }
 
         ColumnLayout {
@@ -135,13 +136,10 @@ AbstractButton {
                 color: Theme.textDim
                 font.pixelSize: 12
             }
-            ComboBox {
+            ThemedComboBox {
                 id: capacityBox
                 objectName: "cardCapacity"
                 Layout.fillWidth: true
-                implicitHeight: 40
-                topInset: 0
-                bottomInset: 0
                 readonly property var sizes: [0, 32, 64, 128, 256, 512, 1024]
                 model: [qsTr("Não informada"), "32 GB", "64 GB", "128 GB", "256 GB", "512 GB", "1 TB"]
                 currentIndex: Math.max(0, sizes.indexOf(Camera.cardCapacityGb))

@@ -6,8 +6,16 @@ import KamLynk
 
 Rectangle {
     id: bar
-    implicitHeight: 48
-    color: Theme.panel
+    implicitHeight: 52
+    color: Theme.glassFill
+
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 1
+        color: Theme.border
+    }
 
     signal aboutRequested()
     signal settingsRequested()
@@ -55,15 +63,16 @@ Rectangle {
         Item { Layout.fillWidth: true }
         Rectangle {
             visible: Camera.recording
-            radius: 6
+            radius: height / 2
             color: Theme.record
-            implicitWidth: recLabel.implicitWidth + 20
+            implicitWidth: recLabel.implicitWidth + 22
             implicitHeight: 28
             Label {
                 id: recLabel
                 anchors.centerIn: parent
                 text: "● REC " + Camera.recordingTime
                 color: "white"
+                font.pixelSize: 12
                 font.weight: Font.Bold
                 font.features: { "tnum": 1 }
             }

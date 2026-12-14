@@ -4,22 +4,20 @@ import QtQuick.Layouts
 import KamLynk.Backend
 import KamLynk
 
-Dialog {
+ThemedDialog {
     id: dialog
     objectName: "credentialsDialog"
     title: qsTr("Autenticação SSH da câmera")
-    modal: true
-    anchors.centerIn: parent
     width: 460
     footer: DialogButtonBox {
-        Button {
+        background: Item {}
+        ThemedButton {
             text: qsTr("Cancelar")
-            flat: true
             DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
         }
-        Button {
+        ThemedButton {
             text: qsTr("Conectar")
-            flat: true
+            variant: "primary"
             DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
         }
     }
@@ -69,13 +67,13 @@ Dialog {
             font.family: "monospace"
             text: Camera.pendingFingerprint
         }
-        TextField {
+        ThemedTextField {
             id: user
             Layout.fillWidth: true
             placeholderText: qsTr("Usuário")
             text: "admin"
         }
-        TextField {
+        ThemedTextField {
             id: password
             objectName: "passwordField"
             Layout.fillWidth: true

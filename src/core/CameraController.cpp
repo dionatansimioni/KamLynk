@@ -19,6 +19,7 @@ namespace kl {
 namespace {
 const QString kMirror = QStringLiteral("preview/mirrored");
 const QString kSidePanelWidth = QStringLiteral("window/sidePanelWidth");
+const QString kTheme = QStringLiteral("ui/theme");
 const QString kCardCapacity = QStringLiteral("media/cardCapacityGb");
 const QString kTermsAccepted = QStringLiteral("legal/acceptedTermsVersion");
 constexpr int kMinSidePanel = 280;
@@ -63,6 +64,8 @@ CameraController::CameraController(CameraBackend *backend, QSettings *settings, 
         m_termsAccepted = m_settings->value(kTermsAccepted, 0).toInt() >= kTermsVersion;
         m_sidePanelWidth = std::clamp(m_settings->value(kSidePanelWidth, m_sidePanelWidth).toInt(), kMinSidePanel,
                                       kMaxSidePanel);
+        const QString savedTheme = m_settings->value(kTheme, QStringLiteral("classic")).toString();
+        m_theme = (savedTheme == QLatin1String("glass")) ? savedTheme : QStringLiteral("classic");
     }
 
     connect(m_backend, &CameraBackend::discovered, this, [this](const QList<CameraDescriptor> &cameras) {
@@ -411,6 +414,19 @@ void CameraController::setSidePanelWidth(int width)
     if (m_settings)
         m_settings->setValue(kSidePanelWidth, width);
     emit sidePanelWidthChanged();
+}
+
+void CameraController::setTheme(const QString &theme)
+{
+    const QString normalized = (theme == QLatin1String("glass"))
+        ? QStringLiteral("glass")
+        : QStringLiteral("classic");
+    if (m_theme == normalized)
+        return;
+    m_theme = normalized;
+    if (m_settings)
+        m_settings->setValue(kTheme, normalized);
+    emit themeChanged();
 }
 
 void CameraController::saveHistory()

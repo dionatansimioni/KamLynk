@@ -255,13 +255,23 @@ Item {
                     }
                 }
 
-                // Bottom bar: preview tools | capture | last photo. The two side areas share
-                // the free width equally so the capture buttons stay centered.
-                Rectangle {
+                // Bottom themed transport dock: preview tools | capture | last photo.
+                Item {
                     Layout.fillWidth: true
-                    implicitHeight: 104
+                    Layout.leftMargin: 14
+                    Layout.rightMargin: 14
+                    Layout.bottomMargin: 14
+                    implicitHeight: 96
                     visible: !page.fullscreen
-                    color: Theme.panel
+
+                    GlassSurface {
+                        anchors.fill: parent
+                        backdropItem: null
+                        radius: Theme.radiusContainer
+                        blurRadius: 16.0
+                        refraction: 10.0
+                        tintColor: "#BC16181E"
+                    }
 
                     RowLayout {
                         anchors.fill: parent
@@ -303,13 +313,10 @@ Item {
                             ColumnLayout {
                                 visible: Camera.liveViewQuality.available
                                 spacing: 0
-                                ComboBox {
+                                ThemedComboBox {
                                     id: qualityBox
                                     objectName: "previewQuality"
-                                    implicitWidth: 104
-                                    implicitHeight: 40
-                                    topInset: 0
-                                    bottomInset: 0
+                                    implicitWidth: 108
                                     font.pixelSize: 13
                                     enabled: Camera.liveViewQuality.writable
                                     model: Camera.liveViewQuality.options
@@ -343,21 +350,35 @@ Item {
                                 implicitWidth: 60
                                 implicitHeight: 60
                                 hoverEnabled: true
+                                scale: photoButton.down ? 0.90 : (photoButton.hovered ? 1.03 : 1.0)
+                                Behavior on scale { NumberAnimation { duration: Theme.motionQuick; easing.type: Easing.OutCubic } }
                                 ToolTip.visible: hovered
                                 ToolTip.text: qsTr("Tirar foto (Espaço)")
                                 ToolTip.delay: 600
                                 onClicked: Camera.capturePhoto()
-                                background: Rectangle {
-                                    radius: width / 2
-                                    color: "transparent"
-                                    border.width: 3
-                                    border.color: photoButton.hovered ? "white" : "#d8d8d8"
+                                background: Item {
+                                    GlassSurface {
+                                        anchors.fill: parent
+                                        backdropItem: null
+                                        radius: width / 2
+                                        refraction: 8.0
+                                        tintColor: photoButton.hovered ? "#CC282C36" : "#B41C1F26"
+                                    }
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: width / 2
+                                        color: "transparent"
+                                        border.width: 2.5
+                                        border.color: photoButton.hovered ? "#E6FFFFFF" : "#80FFFFFF"
+                                        Behavior on border.color { ColorAnimation { duration: Theme.motionQuick } }
+                                    }
                                     Rectangle {
                                         anchors.centerIn: parent
-                                        width: parent.width * (photoButton.down ? 0.66 : 0.76)
+                                        width: parent.width * (photoButton.down ? 0.64 : 0.72)
                                         height: width
                                         radius: width / 2
-                                        color: "white"
+                                        color: "#F5F5F7"
+                                        Behavior on width { NumberAnimation { duration: Theme.motionQuick; easing.type: Easing.OutCubic } }
                                         Image {
                                             anchors.centerIn: parent
                                             source: Theme.icon("camera")
