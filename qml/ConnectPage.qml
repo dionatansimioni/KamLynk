@@ -42,7 +42,7 @@ Item {
             RowLayout {
                 Layout.topMargin: 16
                 spacing: 12
-                Button {
+                ThemedButton {
                     objectName: "discoverButton"
                     text: qsTr("Procurar câmeras")
                     highlighted: true
@@ -58,13 +58,19 @@ Item {
             }
 
             // Known cameras (history) first, then cameras found on the network.
-            Rectangle {
+            Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 180
-                radius: Theme.radius
-                color: Theme.panel
-                border.color: Theme.border
+
+                GlassSurface {
+                    anchors.fill: parent
+                    backdropItem: null
+                    radius: Theme.radiusContainer
+                    blurRadius: 14.0
+                    refraction: 9.0
+                    tintColor: "#B814161C"
+                }
 
                 ListView {
                     id: cameraList
@@ -97,8 +103,9 @@ Item {
                         enabled: Camera.state !== CameraController.Connecting
                         onClicked: if (modelData.canConnect) Camera.connectDevice(modelData.key)
                         background: Rectangle {
-                            radius: 8
+                            radius: Theme.radius
                             color: row.hovered ? Theme.panelRaised : "transparent"
+                            Behavior on color { ColorAnimation { duration: Theme.motionQuick } }
                         }
                         contentItem: RowLayout {
                             spacing: 14
@@ -180,21 +187,22 @@ Item {
             Label { text: qsTr("Conectar por IP"); color: Theme.text; font.pixelSize: 15; font.weight: Font.DemiBold }
             RowLayout {
                 spacing: 10
-                TextField {
+                ThemedTextField {
                     id: ipField
                     objectName: "ipField"
                     Layout.preferredWidth: 180
                     placeholderText: "192.168.0.10"
                     inputMethodHints: Qt.ImhPreferNumbers
                 }
-                ComboBox {
+                ThemedComboBox {
                     id: modelBox
                     Layout.preferredWidth: 180
                     model: Camera.supportedModels
                     currentIndex: Camera.defaultModelIndex
                 }
-                Button {
+                ThemedButton {
                     text: qsTr("Conectar")
+                    variant: "primary"
                     enabled: !page.busy && ipField.text.length > 6
                     onClicked: Camera.connectToAddress(ipField.text, modelBox.currentIndex)
                 }
@@ -203,7 +211,7 @@ Item {
             RowLayout {
                 visible: Camera.usb.available && !Camera.usb.installed
                 spacing: 10
-                Button {
+                ThemedButton {
                     objectName: "usbSetupButton"
                     text: qsTr("Liberar acesso USB…")
                     enabled: !Camera.usb.busy
@@ -245,12 +253,18 @@ Item {
         }
 
         // Right: how to prepare the camera.
-        Rectangle {
+        Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: Theme.radius
-            color: Theme.panel
-            border.color: Theme.border
+
+            GlassSurface {
+                anchors.fill: parent
+                backdropItem: null
+                radius: Theme.radiusContainer
+                blurRadius: 14.0
+                refraction: 9.0
+                tintColor: "#B814161C"
+            }
 
             ScrollView {
                 id: helpScroll

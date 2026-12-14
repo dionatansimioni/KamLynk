@@ -58,6 +58,7 @@ class CameraController : public QObject
     Q_PROPERTY(int frameCount READ frameCount NOTIFY frameReady)
     Q_PROPERTY(int liveViewFps READ liveViewFps NOTIFY liveViewFpsChanged)
     Q_PROPERTY(int sidePanelWidth READ sidePanelWidth WRITE setSidePanelWidth NOTIFY sidePanelWidthChanged)
+    Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
     Q_PROPERTY(QStringList supportedModels READ supportedModels CONSTANT)
     Q_PROPERTY(int defaultModelIndex READ defaultModelIndex CONSTANT)
     Q_PROPERTY(kl::UsbSetup *usb READ usb CONSTANT)
@@ -148,6 +149,8 @@ public:
     int liveViewFps() const { return m_liveViewFps; }
     int sidePanelWidth() const { return m_sidePanelWidth; }
     void setSidePanelWidth(int width);
+    QString theme() const { return m_theme; }
+    void setTheme(const QString &theme);
     QImage frame() const { return m_frame; }
     QString lastCamera() const;
     bool mirrorPreview() const { return m_mirrorPreview; }
@@ -249,6 +252,7 @@ signals:
     void lowBatteryChanged();
     void reconnectingChanged();
     void sidePanelWidthChanged();
+    void themeChanged();
 
 private:
     void setState(State state);
@@ -338,6 +342,7 @@ private:
     bool m_mirrorPreview = false;
     bool m_termsAccepted = false;
     int m_sidePanelWidth = 340;
+    QString m_theme = QStringLiteral("classic");
     int m_liveViewFps = 0;
     int m_framesThisSecond = 0;
     QTimer m_fpsTimer;

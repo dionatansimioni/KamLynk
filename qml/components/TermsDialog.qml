@@ -6,25 +6,24 @@ import KamLynk
 
 // Shown on first start until accepted: the Sony Camera Remote SDK license requires
 // end users to be told about (and agree to) the warranty and prohibited-use terms.
-Dialog {
+ThemedDialog {
     id: dialog
     objectName: "termsDialog"
     title: qsTr("Antes de começar")
-    modal: true
     closePolicy: Popup.NoAutoClose
-    anchors.centerIn: parent
     width: Math.min(560, parent ? parent.width - 48 : 560)
     footer: DialogButtonBox {
-        Button {
+        background: Item {}
+        ThemedButton {
             objectName: "declineTerms"
             text: qsTr("Recusar e sair")
-            flat: true
+            variant: "destructive"
             DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
         }
-        Button {
+        ThemedButton {
             objectName: "acceptTerms"
             text: qsTr("Aceitar")
-            flat: true
+            variant: "primary"
             DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
         }
     }

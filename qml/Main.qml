@@ -37,6 +37,18 @@ ApplicationWindow {
     }
     onConnectedChanged: if (!connected) setPreviewFullscreen(false)
 
+    // Subtle dark studio ambient gradient behind pageLoader for Studio Glass refraction.
+    Rectangle {
+        id: ambientLayer
+        anchors.fill: parent
+        visible: Theme.isGlass
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#131823" }
+            GradientStop { position: 0.45; color: "#0C0E12" }
+            GradientStop { position: 1.0; color: "#08090B" }
+        }
+    }
+
     Loader {
         id: pageLoader
         objectName: "pageLoader"
@@ -65,11 +77,17 @@ ApplicationWindow {
     AboutDialog { id: about }
     SettingsDialog { id: settings }
     TermsDialog { id: terms }
-    Component.onCompleted: if (!Camera.termsAccepted) terms.open()
+    Component.onCompleted: {
+        Theme.mode = Camera.theme
+        Theme.ambientItem = ambientLayer
+        Theme.backdropItem = pageLoader
+        if (!Camera.termsAccepted) terms.open()
+    }
 
     Connections {
         target: Camera
         function onCredentialsRequested() { credentials.open() }
+        function onThemeChanged() { Theme.mode = Camera.theme }
     }
 
     // Global shortcuts, like the camera body buttons.

@@ -8,7 +8,7 @@ set(CMAKE_AUTOMOC ON)
 
 option(KAMLYNK_BUILD_TESTS "Build the unit and QML tests" ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Quick Qml QuickControls2 LinguistTools)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Quick Qml QuickControls2 LinguistTools ShaderTools)
 # Saved camera logins in the desktop keychain (apt: qtkeychain-qt6-dev).
 find_package(Qt6Keychain REQUIRED)
 qt_standard_project_setup(REQUIRES 6.5)
@@ -118,6 +118,12 @@ qt_add_qml_module(kamlynk_ui
         qml/components/MediaIndicator.qml
         qml/components/SettingsDialog.qml
         qml/components/TermsDialog.qml
+        qml/components/ThemedDialog.qml
+        qml/components/ThemedButton.qml
+        qml/components/ThemedComboBox.qml
+        qml/components/ThemedTextField.qml
+        qml/components/ThemedSwitch.qml
+        qml/components/GlassSurface.qml
     RESOURCES
         qml/icons/camera.svg
         qml/icons/eye.svg
@@ -135,6 +141,12 @@ qt_add_qml_module(kamlynk_ui
 )
 # App icon: window icon (X11 and Wayland xdg-toplevel-icon) and the About dialog.
 qt_add_resources(kamlynk_ui "appicon" PREFIX "/" FILES packaging/kamlynk.svg)
+qt_add_shaders(kamlynk_ui "shaders"
+    PREFIX "/qt/qml/KamLynk"
+    FILES
+        qml/shaders/glass_backdrop.frag
+        qml/shaders/glass_surface.frag
+)
 
 qt_add_executable(kamlynk src/app/main.cpp src/app/KeychainStore.h src/app/KeychainStore.cpp)
 target_compile_definitions(kamlynk PRIVATE KAMLYNK_VERSION="${PROJECT_VERSION}")

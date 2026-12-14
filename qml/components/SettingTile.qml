@@ -15,11 +15,20 @@ Rectangle {
     visible: prop && prop.available
     Layout.fillWidth: true
     Layout.preferredWidth: 1 // equal columns in the grid
-    implicitHeight: 104
+    implicitHeight: 106
     radius: Theme.radius
-    color: Theme.panelRaised
-    border.color: hover.hovered ? Theme.borderStrong : Theme.border
-    opacity: prop && prop.writable ? 1.0 : 0.5
+    color: "transparent"
+    opacity: prop && prop.writable ? 1.0 : 0.44
+    Behavior on opacity { NumberAnimation { duration: Theme.motionQuick } }
+
+    GlassSurface {
+        anchors.fill: parent
+        backdropItem: null
+        radius: Theme.radius
+        blurRadius: 10.0
+        refraction: 6.0
+        tintColor: hover.hovered ? "#CC22262E" : "#B81A1D24"
+    }
 
     HoverHandler { id: hover }
     ToolTip.visible: hover.hovered && tile.prop && tile.prop.description.length > 0
@@ -62,14 +71,14 @@ Rectangle {
                 anchors.fill: parent
                 enabled: tile.prop && tile.prop.writable && tile.prop.options.length > 0
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: menu.popup(valueLabel, 0, valueLabel.height)
+                onClicked: valuePopup.opened ? valuePopup.close() : valuePopup.open()
             }
         }
-        // Segmented stepper: two equal halves.
+        // Segmented stepper: concentric inner capsule.
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 28
-            radius: 8
+            radius: Theme.radiusCompact
             color: Theme.panel
             border.color: Theme.border
             RowLayout {
@@ -86,10 +95,13 @@ Rectangle {
                         enabled: tile.prop && (modelData.step < 0 ? tile.prop.canDecrease : tile.prop.canIncrease)
                         hoverEnabled: true
                         onClicked: tile.prop.stepBy(modelData.step)
+                        scale: stepButton.down ? 0.92 : 1.0
+                        Behavior on scale { NumberAnimation { duration: Theme.motionQuick; easing.type: Easing.OutCubic } }
                         background: Rectangle {
-                            radius: 8
-                            color: stepButton.down ? Theme.border
+                            radius: Theme.radiusCompact
+                            color: stepButton.down ? Theme.borderStrong
                                  : stepButton.hovered ? Theme.panelRaised : "transparent"
+                            Behavior on color { ColorAnimation { duration: Theme.motionQuick } }
                         }
                         contentItem: Label {
                             text: stepButton.modelData.glyph
@@ -111,18 +123,78 @@ Rectangle {
         }
     }
 
-    Menu {
-        id: menu
-        height: Math.min(implicitHeight, 420)
-        Repeater {
-            model: tile.prop ? tile.prop.options : []
-            MenuItem {
+    Popup {
+        id: valuePopup
+        objectName: "tileValuePopup"
+        x: (tile.width - width) / 2
+        y: tile.height + 6
+        width: Math.max(tile.width, 180)
+        implicitHeight: Math.min(optionsList.contentHeight + 12, 340)
+        padding: 6
+        modal: true
+        dim: false
+        focus: true
+        margins: 12
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: Theme.motionQuick; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: Theme.motionQuick; easing.type: Easing.OutCubic }
+            }
+        }
+
+        background: GlassSurface {
+            radius: Theme.radius
+            blurRadius: 16.0
+            refraction: 9.0
+            tintColor: "#DC14161C"
+        }
+
+        contentItem: ListView {
+            id: optionsList
+            clip: true
+            implicitHeight: contentHeight
+            spacing: 2
+            model: valuePopup.visible && tile.prop ? tile.prop.options : []
+            currentIndex: tile.prop ? tile.prop.index : -1
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+            delegate: ItemDelegate {
+                id: optItem
                 required property string modelData
                 required property int index
-                text: modelData
-                checkable: true
-                checked: tile.prop && index === tile.prop.index
-                onTriggered: tile.prop.setIndex(index)
+                width: optionsList.width
+                height: 34
+                hoverEnabled: true
+                onClicked: {
+                    tile.prop.setIndex(index)
+                    valuePopup.close()
+                }
+                contentItem: RowLayout {
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: optItem.modelData
+                        font.pixelSize: 13
+                        font.weight: (tile.prop && optItem.index === tile.prop.index) ? Font.DemiBold : Font.Normal
+                        color: (tile.prop && optItem.index === tile.prop.index) ? "#FFFFFF" : Theme.text
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    Label {
+                        visible: tile.prop && optItem.index === tile.prop.index
+                        text: "✓"
+                        font.pixelSize: 12
+                        font.weight: Font.Bold
+                        color: Theme.accent
+                    }
+                }
+                background: Rectangle {
+                    radius: Theme.radiusCompact
+                    color: optItem.hovered ? Theme.accentSoft : "transparent"
+                    Behavior on color { ColorAnimation { duration: 80 } }
+                }
             }
         }
     }
